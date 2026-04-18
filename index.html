@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SLIP KANGOUROU 🩲🦘</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Boogaloo&family=Fredoka+One&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a0a00;
+    font-family: 'Boogaloo', cursive;
+    overflow: hidden;
+    cursor: none;
+    user-select: none;
+  }
+
+  #game-container {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #sky {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 65%;
+    background: linear-gradient(180deg, #ff6b00 0%, #ffaa33 40%, #ffe066 100%);
+  }
+
+  #sun {
+    position: absolute;
+    top: 30px; right: 80px;
+    width: 80px; height: 80px;
+    background: #fff700;
+    border-radius: 50%;
+    box-shadow: 0 0 40px 20px rgba(255,230,0,0.5);
+    animation: sunPulse 3s ease-in-out infinite;
+  }
+  @keyframes sunPulse { 0%,100%{box-shadow:0 0 40px 20px rgba(255,230,0,0.5)} 50%{box-shadow:0 0 60px 30px rgba(255,200,0,0.7)} }
+
+  #ground {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 38%;
+    background: linear-gradient(180deg, #c8651a 0%, #8b3a0f 40%, #5c2508 100%);
+    border-top: 6px solid #e07520;
+  }
+
+  #grass {
+    position: absolute;
+    bottom: 37%;
+    width: 100%;
+    height: 18px;
+    background: repeating-linear-gradient(90deg, #5a8a00 0px, #5a8a00 10px, #7ab800 10px, #7ab800 18px, #4a7a00 18px, #4a7a00 28px);
+    clip-path: polygon(0 100%, 0 40%, 1% 0, 2% 40%, 3% 0, 4% 40%, 5% 0, 6% 40%, 7% 0, 8% 40%, 9% 0, 10% 40%, 11% 0, 12% 40%, 13% 0, 14% 40%, 15% 0, 16% 40%, 17% 0, 18% 40%, 19% 0, 20% 40%, 21% 0, 22% 40%, 23% 0, 24% 40%, 25% 0, 26% 40%, 27% 0, 28% 40%, 29% 0, 30% 40%, 31% 0, 32% 40%, 33% 0, 34% 40%, 35% 0, 36% 40%, 37% 0, 38% 40%, 39% 0, 40% 40%, 41% 0, 42% 40%, 43% 0, 44% 40%, 45% 0, 46% 40%, 47% 0, 48% 40%, 49% 0, 50% 40%, 51% 0, 52% 40%, 53% 0, 54% 40%, 55% 0, 56% 40%, 57% 0, 58% 40%, 59% 0, 60% 40%, 61% 0, 62% 40%, 63% 0, 64% 40%, 65% 0, 66% 40%, 67% 0, 68% 40%, 69% 0, 70% 40%, 71% 0, 72% 40%, 73% 0, 74% 40%, 75% 0, 76% 40%, 77% 0, 78% 40%, 79% 0, 80% 40%, 81% 0, 82% 40%, 83% 0, 84% 40%, 85% 0, 86% 40%, 87% 0, 88% 40%, 89% 0, 90% 40%, 91% 0, 92% 40%, 93% 0, 94% 40%, 95% 0, 96% 40%, 97% 0, 98% 40%, 99% 0, 100% 40%, 100% 100%);
+  }
+
+  .kangaroo {
+    position: absolute;
+    cursor: pointer;
+    z-index: 10;
+  }
+  .kangaroo .kang-body {
+    font-size: 64px;
+    display: block;
+    animation: kangBounce 0.4s ease-in-out infinite alternate;
+    transform-origin: bottom center;
+    filter: drop-shadow(3px 3px 0px rgba(0,0,0,0.3));
+  }
+  @keyframes kangBounce {
+    0% { transform: scaleY(1) translateY(0); }
+    100% { transform: scaleY(0.9) translateY(4px); }
+  }
+  .kangaroo.hit .kang-body {
+    animation: kangHit 0.5s ease-out forwards;
+  }
+  @keyframes kangHit {
+    0% { transform: rotate(0deg) scale(1); opacity: 1; }
+    30% { transform: rotate(-20deg) scale(1.2); }
+    100% { transform: rotate(-90deg) scale(0.5) translateY(40px); opacity: 0; }
+  }
+
+  .slip-projectile {
+    position: fixed;
+    font-size: 28px;
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  .hit-effect {
+    position: fixed;
+    font-size: 36px;
+    pointer-events: none;
+    z-index: 60;
+    animation: hitAnim 0.7s ease-out forwards;
+    font-family: 'Fredoka One', cursive;
+    color: #fff700;
+    text-shadow: 2px 2px 0 #ff6600, -1px -1px 0 #ff0000;
+  }
+  @keyframes hitAnim {
+    0% { transform: translate(-50%,-50%) scale(0.5); opacity: 1; }
+    60% { transform: translate(-50%, -80%) scale(1.3); opacity: 1; }
+    100% { transform: translate(-50%, -120%) scale(1); opacity: 0; }
+  }
+
+  .miss-effect {
+    position: fixed;
+    font-size: 22px;
+    pointer-events: none;
+    z-index: 60;
+    animation: missAnim 0.6s ease-out forwards;
+    font-family: 'Fredoka One', cursive;
+    color: #ff4444;
+    text-shadow: 1px 1px 0 #880000;
+  }
+  @keyframes missAnim {
+    0% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, -80px) scale(0.8); opacity: 0; }
+  }
+
+  .equipped-slip {
+    position: absolute;
+    font-size: 20px;
+    top: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    animation: slipWiggle 0.3s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes slipWiggle {
+    0% { transform: translateX(-50%) rotate(-10deg); }
+    100% { transform: translateX(-50%) rotate(10deg); }
+  }
+
+  #hud {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, transparent 100%);
+  }
+
+  #score-display {
+    font-family: 'Fredoka One', cursive;
+    font-size: 36px;
+    color: #fff700;
+    text-shadow: 3px 3px 0 #ff6600, -1px -1px 0 #cc4400;
+  }
+
+  #title-hud {
+    font-family: 'Fredoka One', cursive;
+    font-size: 28px;
+    color: #fff;
+    text-shadow: 2px 2px 0 #ff6600;
+  }
+
+  #ammo-display {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .ammo-slip {
+    font-size: 24px;
+    transition: all 0.2s;
+  }
+  .ammo-slip.used {
+    opacity: 0.2;
+    transform: scale(0.7);
+  }
+
+  #timer-display {
+    position: fixed;
+    top: 60px; right: 24px;
+    z-index: 100;
+    font-family: 'Fredoka One', cursive;
+    font-size: 36px;
+    color: #fff;
+    text-shadow: 2px 2px 0 #cc0000;
+  }
+  #timer-display.urgent {
+    color: #ff3333;
+    animation: timerFlash 0.5s ease-in-out infinite;
+  }
+  @keyframes timerFlash { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  #wave-banner {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Fredoka One', cursive;
+    font-size: 72px;
+    color: #fff700;
+    text-shadow: 4px 4px 0 #ff6600, -2px -2px 0 #cc0000;
+    z-index: 200;
+    pointer-events: none;
+    opacity: 0;
+  }
+  #wave-banner.show {
+    animation: waveAnim 2s ease-in-out forwards;
+  }
+  @keyframes waveAnim {
+    0% { opacity:0; transform: translate(-50%,-50%) scale(0.5); }
+    20% { opacity:1; transform: translate(-50%,-50%) scale(1.1); }
+    70% { opacity:1; transform: translate(-50%,-50%) scale(1); }
+    100% { opacity:0; transform: translate(-50%,-60%) scale(0.9); }
+  }
+
+  #combo-display {
+    position: fixed;
+    left: 50%; top: 20%;
+    transform: translateX(-50%);
+    font-family: 'Fredoka One', cursive;
+    font-size: 48px;
+    color: #ff6600;
+    text-shadow: 3px 3px 0 #fff700;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  #combo-display.show { opacity: 1; }
+
+  #start-screen, #gameover-screen {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 500;
+    gap: 24px;
+  }
+  #start-screen h1, #gameover-screen h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(48px, 8vw, 96px);
+    color: #fff700;
+    text-shadow: 6px 6px 0 #ff6600, -2px -2px 0 #cc0000;
+    text-align: center;
+    animation: titleBounce 1.5s ease-in-out infinite;
+  }
+  @keyframes titleBounce {
+    0%,100%{ transform: translateY(0) rotate(-2deg); }
+    50%{ transform: translateY(-12px) rotate(2deg); }
+  }
+  .subtitle {
+    font-family: 'Boogaloo', cursive;
+    font-size: clamp(18px, 3vw, 28px);
+    color: #ffcc88;
+    text-align: center;
+    max-width: 500px;
+  }
+  .btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 32px;
+    padding: 16px 48px;
+    background: #ff6600;
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #cc3300, 0 8px 20px rgba(0,0,0,0.4);
+    transition: all 0.1s;
+  }
+  .btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #cc3300;
+  }
+
+  #final-score {
+    font-family: 'Fredoka One', cursive;
+    font-size: 48px;
+    color: #fff700;
+    text-shadow: 3px 3px 0 #ff6600;
+  }
+
+  #instructions {
+    font-family: 'Boogaloo', cursive;
+    font-size: 20px;
+    color: #ffcc88;
+    text-align: center;
+    max-width: 500px;
+    line-height: 1.8;
+  }
+
+  .bush {
+    position: absolute;
+    font-size: 40px;
+    bottom: 35.5%;
+    pointer-events: none;
+  }
+
+  #gameover-screen { display: none; }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <div id="sky"><div id="sun"></div></div>
+  <div id="grass"></div>
+  <div id="ground">
+    <div class="bush" style="left:5%">🌵</div>
+    <div class="bush" style="left:25%">🌿</div>
+    <div class="bush" style="left:50%">🌵</div>
+    <div class="bush" style="left:75%">🌿</div>
+    <div class="bush" style="left:90%">🌵</div>
+  </div>
+
+  <div id="hud">
+    <div id="score-display">SCORE: 0</div>
+    <div id="title-hud">🩲 SLIP KANGOUROU 🦘</div>
+    <div id="ammo-display"></div>
+  </div>
+
+  <div id="timer-display">⏱ 60</div>
+  <div id="wave-banner">VAGUE 1 !</div>
+  <div id="combo-display">COMBO x2 !</div>
+</div>
+
+<div id="start-screen">
+  <h1>🩲 SLIP<br>KANGOUROU 🦘</h1>
+  <p class="subtitle">Lance des slips sur des kangourous !<br>L'Outback ne sera plus jamais pareil.</p>
+  <div id="instructions">🖱️ Clique sur les kangourous pour les sliper !<br>🎯 Touche un max avant la fin du temps !<br>🩲 Tu as 3 slips par vague</div>
+  <button class="btn" onclick="startGame()">JOUER ! 🩲</button>
+</div>
+
+<div id="gameover-screen">
+  <h1>💀 GAME<br>OVER 🦘</h1>
+  <div id="final-score">Score final : 0</div>
+  <p class="subtitle" id="gameover-message"></p>
+  <button class="btn" onclick="startGame()">REJOUER ! 🩲</button>
+</div>
+
+<script>
+let score=0,ammo=3,timeLeft=60,wave=1,combo=0,comboTimer=null,gameRunning=false,timerInterval=null,kangaroos=[],kangId=0;
+
+const scoreDisplay=document.getElementById('score-display');
+const timerDisplay=document.getElementById('timer-display');
+const ammoDisplay=document.getElementById('ammo-display');
+const waveBanner=document.getElementById('wave-banner');
+const comboDisplay=document.getElementById('combo-display');
+const gameContainer=document.getElementById('game-container');
+const gameoverScreen=document.getElementById('gameover-screen');
+const startScreen=document.getElementById('start-screen');
+
+function startGame(){
+  startScreen.style.display='none';
+  gameoverScreen.style.display='none';
+  score=0;ammo=3;timeLeft=60;wave=1;combo=0;gameRunning=true;kangaroos=[];
+  document.querySelectorAll('.kangaroo').forEach(k=>k.remove());
+  updateHUD();showWaveBanner();
+  setTimeout(()=>{spawnWave();startTimer();},2000);
+}
+
+function startTimer(){
+  if(timerInterval)clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    if(!gameRunning)return;
+    timeLeft--;updateHUD();
+    if(timeLeft<=10)timerDisplay.classList.add('urgent');
+    else timerDisplay.classList.remove('urgent');
+    if(timeLeft<=0)endGame();
+  },1000);
+}
+
+function updateHUD(){
+  scoreDisplay.textContent=`SCORE: ${score}`;
+  timerDisplay.textContent=`⏱ ${timeLeft}`;
+  ammoDisplay.innerHTML='';
+  for(let i=0;i<3;i++){
+    const s=document.createElement('span');
+    s.className='ammo-slip'+(i>=ammo?' used':'');
+    s.textContent='🩲';
+    ammoDisplay.appendChild(s);
+  }
+}
+
+function showWaveBanner(){
+  waveBanner.textContent=`VAGUE ${wave} !`;
+  waveBanner.classList.remove('show');
+  void waveBanner.offsetWidth;
+  waveBanner.classList.add('show');
+}
+
+function spawnWave(){
+  if(!gameRunning)return;
+  const count=2+wave;
+  for(let i=0;i<count;i++)setTimeout(()=>spawnKangaroo(),i*600);
+  ammo=3;updateHUD();
+}
+
+function spawnKangaroo(){
+  if(!gameRunning)return;
+  const id=kangId++;
+  const el=document.createElement('div');
+  el.className='kangaroo';el.id=`kang-${id}`;
+  const startSide=Math.random()>0.5?'left':'right';
+  const startX=startSide==='left'?-80:window.innerWidth+80;
+  const groundY=window.innerHeight*0.63-70;
+  const flyHeight=0.25+Math.random()*0.2;
+  const speed=2000+Math.random()*1500-wave*150;
+  el.innerHTML=`<span class="kang-body">🦘</span>`;
+  el.style.cssText=`left:${startX}px;top:${groundY}px;position:absolute;`;
+  gameContainer.appendChild(el);
+  const kang={id,el,hit:false};
+  kangaroos.push(kang);
+  const targetX=startSide==='left'?window.innerWidth+80:-80;
+  const peakY=window.innerHeight*flyHeight;
+  const startTime=Date.now();
+  function animate(){
+    if(!gameRunning||kang.hit)return;
+    const elapsed=Date.now()-startTime;
+    const progress=elapsed/speed;
+    if(progress>=1){
+      el.remove();kangaroos=kangaroos.filter(k=>k.id!==id);
+      setTimeout(()=>spawnKangaroo(),500+Math.random()*1000);
+      return;
+    }
+    const x=startX+(targetX-startX)*progress;
+    const y=groundY-Math.sin(progress*Math.PI)*(groundY-peakY);
+    el.style.left=x+'px';el.style.top=y+'px';
+    el.querySelector('.kang-body').style.transform=startSide==='right'?'scaleX(-1)':'';
+    requestAnimationFrame(animate);
+  }
+  animate();
+  el.addEventListener('click',()=>hitKangaroo(kang));
+  el.addEventListener('touchstart',(e)=>{e.preventDefault();hitKangaroo(kang);},{passive:false});
+}
+
+function hitKangaroo(kang){
+  if(kang.hit||ammo<=0||!gameRunning)return;
+  ammo--;if(ammo<0)ammo=0;updateHUD();
+  kang.hit=true;kang.el.classList.add('hit');
+  const slipEl=document.createElement('span');
+  slipEl.className='equipped-slip';slipEl.textContent='🩲';
+  kang.el.appendChild(slipEl);
+  combo++;
+  const points=100*combo;score+=points;
+  clearTimeout(comboTimer);
+  if(combo>=2){
+    comboDisplay.textContent=`COMBO x${combo} ! +${points}`;
+    comboDisplay.classList.add('show');
+    comboTimer=setTimeout(()=>{comboDisplay.classList.remove('show');combo=0;},1500);
+  } else {
+    comboTimer=setTimeout(()=>{combo=0;},1500);
+  }
+  updateHUD();
+  const rect=kang.el.getBoundingClientRect();
+  const hitTexts=['SLIP !','TOUCHÉ !','DANS LE MILLE !','😂','OH NON !','CALEÇON !'];
+  showEffect(rect.left+rect.width/2,rect.top+rect.height/2,hitTexts[Math.floor(Math.random()*hitTexts.length)],'hit-effect');
+  setTimeout(()=>{
+    kang.el.remove();kangaroos=kangaroos.filter(k=>k.id!==kang.id);
+    if(kangaroos.length===0)nextWave();
+  },600);
+  if(ammo<=0){
+    setTimeout(()=>{
+      if(gameRunning){
+        ammo=3;updateHUD();
+        [...kangaroos].forEach(k=>{k.hit=true;k.el.remove();});
+        kangaroos=[];setTimeout(()=>nextWave(),800);
+      }
+    },1200);
+  }
+}
+
+gameContainer.addEventListener('click',(e)=>{
+  if(!gameRunning)return;
+  if(e.target.closest('.kangaroo'))return;
+  if(ammo<=0)return;
+  ammo--;updateHUD();
+  const missTexts=['Raté !','À côté !','Presque...','😅','Visez mieux !'];
+  showEffect(e.clientX,e.clientY,missTexts[Math.floor(Math.random()*missTexts.length)],'miss-effect');
+  if(ammo<=0){
+    setTimeout(()=>{
+      if(gameRunning){
+        ammo=3;updateHUD();
+        [...kangaroos].forEach(k=>{k.hit=true;k.el.remove();});
+        kangaroos=[];setTimeout(()=>nextWave(),800);
+      }
+    },1000);
+  }
+});
+
+function nextWave(){
+  if(!gameRunning)return;
+  wave++;ammo=3;updateHUD();
+  setTimeout(()=>{showWaveBanner();setTimeout(()=>spawnWave(),1800);},500);
+}
+
+function showEffect(x,y,text,cls){
+  const el=document.createElement('div');
+  el.className=cls;el.textContent=text;
+  el.style.left=x+'px';el.style.top=y+'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),800);
+}
+
+function endGame(){
+  gameRunning=false;clearInterval(timerInterval);
+  document.querySelectorAll('.kangaroo').forEach(k=>k.remove());
+  kangaroos=[];
+  gameoverScreen.style.display='flex';
+  document.getElementById('final-score').textContent=`Score final : ${score}`;
+  document.getElementById('gameover-message').textContent=
+    score<200?"Les kangourous ont gardé leur dignité...":
+    score<500?"Pas mal, tu leur as mis quelques slips !":
+    score<1000?"Excellent ! L'Outback tremble !":
+    "LÉGENDAIRE ! Le kangourou roi est nu !";
+}
+
+updateHUD();
+</script>
+</body>
+</html>
